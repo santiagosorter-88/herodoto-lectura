@@ -1,5 +1,5 @@
 /* Guarda la página entera para usarla sin conexión. La versión la pone herramientas/construir_datos.py */
-const VERSION = 'c31490e181';
+const VERSION = 'be338daae7';
 const CACHE = 'hdt1-' + VERSION;
 const ARCHIVOS = ['./', 'index.html', 'estilo.css', 'nucleo.js', 'app.js', 'datos/libro1.json',
   'fuente/gentium-griego.woff2', 'fuente/gentium-griego-ext.woff2', 'fuente/gentium-latino.woff2', 'fuente/OFL.txt'];

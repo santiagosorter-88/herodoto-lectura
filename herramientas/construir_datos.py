@@ -17,6 +17,38 @@ T = '{http://www.tei-c.org/ns/1.0}'
 PALABRA = re.compile(r'[^\W\d_]+')   # letras griegas y ʼ (U+02BC, marca de elisión)
 
 
+SIGUE = '\0'
+
+
+def unir_citas(caps):
+    """Donde una cita continúa, quita el cierre anterior; si no hay un cierre pegado, abre comillas."""
+    previo = None                                # (lista, índice) del último tramo que no es palabra
+    for cap in caps:
+        for s in cap['s']:
+            toks = s['t']
+            for i, t in enumerate(toks):
+                if isinstance(t, list):
+                    if i + 1 == len(toks) or isinstance(toks[i + 1], list):
+                        previo = None
+                    continue
+                if SIGUE in t:
+                    antes, despues = t.split(SIGUE, 1)
+                    if '”' in antes:
+                        t = ''.join(antes.rsplit('”', 1)) + despues
+                    elif not antes.strip() and previo and '”' in previo[0][previo[1]]:
+                        l, k = previo
+                        l[k] = ''.join(l[k].rsplit('”', 1))
+                        t = antes + despues
+                    else:
+                        t = antes + '“' + despues
+                    assert SIGUE not in t
+                    toks[i] = t
+                previo = (toks, i)
+    for cap in caps:
+        for s in cap['s']:
+            s['t'] = [t for t in s['t'] if t != '']
+
+
 def tokens_de(nodo, out):
     """Aplana un nodo TEI. Palabras: ['forma']; lo demás: texto. Lo que se agrega va en tuplas."""
     tag = nodo.tag.replace(T, '') if isinstance(nodo.tag, str) else None
@@ -29,14 +61,7 @@ def tokens_de(nodo, out):
         return
     abre, cierra = {'del': ('[', ']'), 'q': ('“', '”'), 'l': ('\n', '\n')}.get(tag, ('', ''))
     if tag == 'q' and nodo.get('rend') == 'merge':
-        abre = ''
-        for i in range(len(out) - 1, -1, -1):       # continúa la cita anterior: se quita su cierre
-            if out[i] == ('”',):
-                del out[i]
-                break
-            if isinstance(out[i], list):
-                abre = '“'
-                break
+        abre = SIGUE            # continúa la cita anterior, aunque sea de otro parágrafo
     if abre:
         out.append((abre,))
     texto(nodo.text, out)
@@ -137,6 +162,7 @@ def main():
         if ns != list(range(ns[0], ns[0] + len(ns))):
             print('Aviso: parágrafos no correlativos en capítulo', cap['n'], ns)
         caps.append(cap)
+    unir_citas(caps)
     assert [c['n'] for c in caps] == list(range(1, 217)), 'faltan capítulos o están desordenados'
     assert len({i for i, _ in palabras}) == len(palabras), 'identificadores repetidos'
 
