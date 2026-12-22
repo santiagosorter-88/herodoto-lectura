@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Heródoto I</title>
+<link rel="preload" href="fuente/gentium-griego.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <button id="ant" aria-label="Capítulo anterior">‹</button>
+  <div id="centro">
+    <button id="abrir-indice" aria-expanded="false" aria-controls="indice"><span id="titulo">Heródoto I</span></button>
+    <button id="resumen" aria-label="Ver guardado"></button>
+  </div>
+  <button id="sig" aria-label="Capítulo siguiente">›</button>
+</header>
+
+<nav id="indice" aria-label="Índice de capítulos" hidden></nav>
+
+<main>
+  <article id="texto" lang="grc"></article>
+  <div id="fin">
+    <button id="leido">Leí este capítulo</button>
+    <p id="fecha-leido" role="status"></p>
+    <button id="sig2">Capítulo siguiente ›</button>
+  </div>
+  <section id="guardado" aria-label="Guardado">
+    <p id="g-estado" role="status"></p>
+    <form id="g-form" hidden>
+      <label for="g-clave">Clave de la planilla (una vez por dispositivo)</label>
+      <div><input id="g-clave" type="password" autocomplete="current-password" required><button>Conectar</button></div>
+    </form>
+    <button id="descargar">Descargar .md</button>
+  </section>
+  <details id="creditos">
+    <summary>Créditos y licencias</summary>
+    <p>Texto: Heródoto, <i>Historias</i>, libro 1, ed. A. D. Godley (Loeb, 1920), <a href="https://www.perseus.tufts.edu/">Perseus Digital Library</a>, Tufts University. Fuente: <a href="https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0016/tlg001/tlg0016.tlg001.perseus-grc2.xml">PerseusDL/canonical-greekLit</a>. Licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    <p>Análisis: <i>Ancient Greek Dependency Treebank</i> 2.1. Anotación de Vanessa Gorman; edición de G. G. A. Celano, G. R. Crane y B. Almas. Fuente: <a href="https://github.com/PerseusDL/treebank_data/blob/master/v2.1/Greek/texts/tlg0016.tlg001.perseus-grc1.1.tb.xml">PerseusDL/treebank_data</a>. Licencia <a href="https://creativecommons.org/licenses/by-sa/3.0/us/">CC BY-SA 3.0 US</a>.</p>
+    <p>Cambios: se dividió el texto en palabras identificadas, se alineó con el treebank, se omitieron las llamadas de nota, se agregaron comillas en el discurso directo, corchetes en lo que el editor secluye y puntos suspensivos en las lagunas. El resultado se comparte con licencia CC BY-SA 4.0.</p>
+    <p>Tipografía: Gentium Book Plus, SIL International, <a href="fuente/OFL.txt">SIL Open Font License 1.1</a>. Diccionario enlazado: <a href="https://logeion.uchicago.edu/">Logeion</a>.</p>
+  </details>
+</main>
+
+<div id="aviso-frase" role="status" hidden>
+  <span>Tocá la última palabra de la frase</span>
+  <button id="cancelar-frase">Cancelar</button>
+</div>
+
+<section id="menu" aria-label="Marcar" hidden>
+  <div class="cabeza">
+    <p id="m-palabra" lang="grc"></p>
+    <button id="m-cerrar" aria-label="Cerrar">×</button>
+  </div>
+  <div class="fila estado" id="m-comprension" role="group" aria-label="Estado"></div>
+  <div id="m-detalle" hidden>
+    <div class="grupo" role="group" aria-labelledby="r-cat">
+      <span id="r-cat" class="rotulo">¿Qué me falta?</span>
+      <div class="chips" id="m-categorias"></div>
+      <p id="m-explica" role="status"></p>
+    </div>
+    <div class="grupo" id="m-pedido" role="group" aria-labelledby="r-pedido">
+      <span id="r-pedido" class="rotulo">Pedido</span>
+      <div class="chips" id="m-pedidos"></div>
+    </div>
+    <label class="grupo"><span class="rotulo">Nota</span><textarea id="m-nota" rows="1" maxlength="1000"></textarea></label>
+  </div>
+  <div id="m-analisis" hidden></div>
+  <div class="pie">
+    <button id="m-ver">Ver análisis</button>
+    <button id="m-frase">Marcar frase</button>
+    <button id="m-borrar">Borrar marca</button>
+  </div>
+  <div id="m-frases"></div>
+  <p id="m-envio" role="status"></p>
+</section>
+<p id="aviso" role="status" hidden></p>
+<p id="error" role="alert" hidden></p>
+<script src="nucleo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
