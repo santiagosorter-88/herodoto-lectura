@@ -3,7 +3,7 @@
    borra (ver nucleo.js); lo que se ve se calcula recorriéndolos. Cada evento va en su propia entrada de
    localStorage: ni dos pestañas ni dos dispositivos pueden pisarse. s: 1 = ya está en la planilla. */
 
-const SCRIPT_URL = '';                      // dirección del Apps Script (termina en /exec); vacía = solo navegador
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby0bWvdvq16D0UOPhr2BngH8IsMJzXDO8CJBvEcgu4O7P2rOLdz5d4yhhwK_QdXgqwA/exec';                      // dirección del Apps Script (vacía = solo navegador)
 const AVISO_MARCAS = 5;
 const $ = id => document.getElementById(id);
 const PRE = 'hdt1:e:';
