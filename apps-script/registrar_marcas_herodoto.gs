@@ -32,6 +32,7 @@ function doPost(e) {
 function recibir_(d) {
   const clave = PropertiesService.getScriptProperties().getProperty('CLAVE') || '';
   if (clave.length < 12 || d.clave !== clave) { Utilities.sleep(1000); return { ok: false, error: 'clave' }; }
+  if (d.pedir === 'fichas') return { ok: true, fichas: leerFichas_() };
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -64,6 +65,7 @@ function valido_(e) {
   const palabra = '1\\.\\d{1,3}\\.\\d{1,2}-\\d{3}';
   if (!e || !/^[0-9a-f]{24}$/.test(e.id) || !/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(e.t) || !/^[0-9a-f]{6}$/.test(e.disp)) return false;
   if (e.tipo === 'lectura') return Number.isInteger(e.cap) && e.cap > 0 && e.cap < 217;
+  if (e.tipo === 'ficha') return /^[a-z0-9-]{1,40}\/\d{1,3}$/.test(e.clave) && Boolean(e.cambios) && typeof e.cambios === 'object' && JSON.stringify(e.cambios).length < 20000;
   if (!new RegExp(`^${palabra}(\\.\\.${palabra})?$`).test(e.clave)) return false;
   if (e.tipo === 'marca') return Boolean(e.cambios) && typeof e.cambios === 'object' && JSON.stringify(e.cambios).length < 20000;
   return e.tipo === 'borrado' || e.tipo === 'analisis';
@@ -91,6 +93,19 @@ function carpeta_() {
   return c;
 }
 
+/* Las fichas de ejercicios son archivos .json de la subcarpeta Fichas: no están en la página pública */
+function leerFichas_() {
+  const out = [], carpetas = carpeta_().getFoldersByName('Fichas');
+  while (carpetas.hasNext()) {
+    const archivos = carpetas.next().getFiles();
+    while (archivos.hasNext()) {
+      const a = archivos.next();
+      if (/\.json$/.test(a.getName())) try { out.push(JSON.parse(a.getBlob().getDataAsString('UTF-8'))); } catch (err) { console.error(a.getName(), err); }
+    }
+  }
+  return out;
+}
+
 function leerHistorial_(hoja) {
   const n = hoja.getLastRow() - 1;
   if (n < 1) return [];
@@ -112,7 +127,8 @@ const dia_ = t => Utilities.formatDate(new Date(t), ZONA, 'yyyy-MM-dd');
 
 /* Actualiza la hoja Marcas (sin tocar «estado» ni columnas que se agreguen a la derecha) y los dos archivos */
 function rehacer_(libro, eventos) {
-  const { marcas, lecturas } = nucleo.plegar(eventos || leerHistorial_(libro.getSheetByName('Historial')));
+  const todos = eventos || leerHistorial_(libro.getSheetByName('Historial'));
+  const { marcas, lecturas } = nucleo.plegar(todos);
   const caps = JSON.parse(UrlFetchApp.fetch(TEXTO_URL).getContentText()).caps;
   const items = new Map(), filas = new Map(), json = [];
   for (const [id, m] of marcas) {
@@ -143,7 +159,7 @@ function rehacer_(libro, eventos) {
   json.forEach(m => { m.estado = estados.get(m.id); });
   const categorias = Object.fromEntries(Object.entries(CATEGORIAS).map(([c, x]) => [c, x.join(': ')]));
   escribir_('MD', 'Heródoto I - marcado.md', nucleo.markdown(caps, marcas, lecturas, dia_));
-  escribir_('JSON', 'marcas.json', JSON.stringify({ actualizado: new Date().toISOString(), categorias, marcas: json, lecturas: Object.fromEntries(lecturas) }, null, 1));
+  escribir_('JSON', 'marcas.json', JSON.stringify({ actualizado: new Date().toISOString(), categorias, marcas: json, lecturas: Object.fromEntries(lecturas), ejercicios: Object.fromEntries(nucleo.fichas(todos)) }, null, 1));
 }
 
 function escribir_(prop, nombre, contenido) {
@@ -153,9 +169,10 @@ function escribir_(prop, nombre, contenido) {
 }
 
 /* Lógica común a la página y al Apps Script (herramientas/construir_datos.py la copia en el .gs).
-   Eventos: marca {clave, cambios} · borrado {clave} · analisis {clave} · lectura {cap}
+   Eventos: marca {clave, cambios} · borrado {clave} · analisis {clave} · lectura {cap} · ficha {clave, cambios}
    cambios: comprension | cat.X | ped.X | nota
-   clave = 1.8.1-007, o 1.8.1-007..1.8.1-012 si es una frase. */
+   clave = 1.8.1-007, o 1.8.1-007..1.8.1-012 si es una frase; infinitivos/3 si es un ejercicio de una ficha.
+   cambios de ficha: resp | bien | explica | coincide */
 const COMPRENSION = { 'no-entiendo': 'No la entiendo', contexto: 'Solo por contexto', practicar: 'Practicar más' };
 const CATEGORIAS = {
   M: ['Memoria', 'es irregular o no se deduce: hay que saberla'],
@@ -185,6 +202,16 @@ const nucleo = {
     for (const [k, m] of marcas) if (!m.comprension) marcas.delete(k);
     return { marcas, lecturas };
   },
+  /* Último intento de cada ejercicio, con la cantidad de intentos. Está sabido si lo respondió bien y supo explicarlo */
+  fichas(evs) {
+    const out = new Map();
+    for (const e of nucleo.ordenar(evs)) if (e.tipo === 'ficha') {
+      const x = out.get(e.clave) || { intentos: 0 };
+      out.set(e.clave, { ...x, ...e.cambios, fecha: e.t, intentos: x.intentos + ('resp' in e.cambios ? 1 : 0) });
+    }
+    return out;
+  },
+  sabido: x => Boolean(x && x.bien && x.coincide),
   categorias: m => Object.keys(CATEGORIAS).filter(c => m['cat.' + c]),
   pedidos: m => Object.keys(PEDIDOS).filter(p => m['ped.' + p]),
 

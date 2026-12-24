@@ -4,6 +4,8 @@ Página para leer el texto griego y marcar palabras o frases. Las marcas no est�
 
 - `datos/libro1.json`: texto y análisis, generado por `herramientas/construir_datos.py` a partir de los XML de Perseus (se descargan en `herramientas/fuentes/` como `texto.xml` y `tb.xml`).
 - `apps-script/registrar_marcas_herodoto.gs`: script de la planilla, también generado. Se editan `servidor.js` y `nucleo.js`.
+- `fichas.html`, `fichas.js`: ejercicios de gramática. Acá está solo el mecanismo; el contenido se lee de una carpeta privada de Drive, con clave.
+- `guardado.js`: guardado y envío, común a las dos páginas.
 
 ## Créditos y licencias
 

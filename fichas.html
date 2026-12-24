@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Fichas</title>
+<link rel="preload" href="fuente/gentium-griego.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="fichas">
+<header>
+  <a id="a-lectura" href="./">‹ Lectura</a>
+  <span id="titulo">Fichas</span>
+  <button id="a-lista" hidden>Salir</button>
+</header>
+<main>
+  <section id="lista" aria-label="Fichas"></section>
+  <section id="ejercicio" aria-label="Ejercicio" hidden>
+    <p id="avance"></p>
+    <div id="frases"></div>
+    <details id="ayuda"><summary>Vocabulario</summary><p></p></details>
+    <h1 id="pregunta" tabindex="-1"></h1>
+    <div id="opciones" role="group" aria-labelledby="pregunta"></div>
+    <div id="explicar" hidden>
+      <label for="explica">¿Qué regla está en juego? Explicala con tus palabras.</label>
+      <textarea id="explica" rows="3" maxlength="1500"></textarea>
+      <div class="acciones"><button id="corregir" class="principal" disabled>Corregir</button><button id="no-se">No sé explicarlo</button></div>
+    </div>
+    <div id="correccion" hidden>
+      <p id="veredicto" role="status"></p>
+      <p id="solucion"></p>
+      <div id="mia" hidden><span class="rotulo">Tu explicación</span><p></p></div>
+      <div id="gramatica"></div>
+      <p id="nota-ficha"></p>
+      <div id="comparar" hidden><p>¿Tu explicación coincide con la gramática?</p><div class="acciones"><button id="coincide" class="principal">Sí</button><button id="no-coincide">No del todo</button></div></div>
+      <div class="acciones"><button id="seguir" class="principal" hidden>Siguiente</button></div>
+    </div>
+  </section>
+  <section id="guardado" aria-label="Guardado">
+    <p id="g-estado" role="status"></p>
+    <form id="g-form" hidden>
+      <label for="g-clave">Clave de la planilla (una vez por dispositivo)</label>
+      <div><input id="g-clave" type="password" autocomplete="current-password" required><button>Conectar</button></div>
+    </form>
+  </section>
+</main>
+<p id="error" role="alert" hidden></p>
+<script src="nucleo.js"></script>
+<script src="guardado.js"></script>
+<script src="fichas.js"></script>
+</body>
+</html>

@@ -122,7 +122,7 @@ def sellar():
     gs = RAIZ / 'apps-script'
     (gs / 'registrar_marcas_herodoto.gs').write_text((gs / 'servidor.js').read_text() + '\n' + (RAIZ / 'nucleo.js').read_text())
     h = hashlib.sha256()
-    for f in ('index.html', 'estilo.css', 'nucleo.js', 'app.js', 'datos/libro1.json'):
+    for f in ('index.html', 'fichas.html', 'estilo.css', 'nucleo.js', 'guardado.js', 'app.js', 'fichas.js', 'datos/libro1.json'):
         h.update((RAIZ / f).read_bytes())
     sw = RAIZ / 'sw.js'
     sw.write_text(re.sub(r"VERSION = '[^']*'", f"VERSION = '{h.hexdigest()[:10]}'", sw.read_text()))

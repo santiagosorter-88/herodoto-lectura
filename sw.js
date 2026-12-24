@@ -1,7 +1,7 @@
 /* Guarda la página entera para usarla sin conexión. La versión la pone herramientas/construir_datos.py */
-const VERSION = 'be338daae7';
+const VERSION = '71b54a0cda';
 const CACHE = 'hdt1-' + VERSION;
-const ARCHIVOS = ['./', 'index.html', 'estilo.css', 'nucleo.js', 'app.js', 'datos/libro1.json',
+const ARCHIVOS = ['./', 'index.html', 'estilo.css', 'nucleo.js', 'guardado.js', 'app.js', 'fichas.html', 'fichas.js', 'datos/libro1.json',
   'fuente/gentium-griego.woff2', 'fuente/gentium-griego-ext.woff2', 'fuente/gentium-latino.woff2', 'fuente/OFL.txt'];
 
 self.addEventListener('install', e => e.waitUntil(

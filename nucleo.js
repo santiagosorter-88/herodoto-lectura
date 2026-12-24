@@ -1,7 +1,8 @@
 /* Lógica común a la página y al Apps Script (herramientas/construir_datos.py la copia en el .gs).
-   Eventos: marca {clave, cambios} · borrado {clave} · analisis {clave} · lectura {cap}
+   Eventos: marca {clave, cambios} · borrado {clave} · analisis {clave} · lectura {cap} · ficha {clave, cambios}
    cambios: comprension | cat.X | ped.X | nota
-   clave = 1.8.1-007, o 1.8.1-007..1.8.1-012 si es una frase. */
+   clave = 1.8.1-007, o 1.8.1-007..1.8.1-012 si es una frase; infinitivos/3 si es un ejercicio de una ficha.
+   cambios de ficha: resp | bien | explica | coincide */
 const COMPRENSION = { 'no-entiendo': 'No la entiendo', contexto: 'Solo por contexto', practicar: 'Practicar más' };
 const CATEGORIAS = {
   M: ['Memoria', 'es irregular o no se deduce: hay que saberla'],
@@ -31,6 +32,16 @@ const nucleo = {
     for (const [k, m] of marcas) if (!m.comprension) marcas.delete(k);
     return { marcas, lecturas };
   },
+  /* Último intento de cada ejercicio, con la cantidad de intentos. Está sabido si lo respondió bien y supo explicarlo */
+  fichas(evs) {
+    const out = new Map();
+    for (const e of nucleo.ordenar(evs)) if (e.tipo === 'ficha') {
+      const x = out.get(e.clave) || { intentos: 0 };
+      out.set(e.clave, { ...x, ...e.cambios, fecha: e.t, intentos: x.intentos + ('resp' in e.cambios ? 1 : 0) });
+    }
+    return out;
+  },
+  sabido: x => Boolean(x && x.bien && x.coincide),
   categorias: m => Object.keys(CATEGORIAS).filter(c => m['cat.' + c]),
   pedidos: m => Object.keys(PEDIDOS).filter(p => m['ped.' + p]),
 
